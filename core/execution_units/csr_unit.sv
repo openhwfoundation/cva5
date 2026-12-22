@@ -600,17 +600,21 @@ end
     //interrupt with specific code
     logic [5:0] mip_priority_vector;
     logic [2:0] mip_cause_sel;
+    logic suppress_delegated;
 
     localparam logic [ECODE_W-1:0] interrupt_code_table [7:0] = '{ 0, 0, 
         S_TIMER_INTERRUPT, S_SOFTWARE_INTERRUPT, S_EXTERNAL_INTERRUPT,
         M_TIMER_INTERRUPT, M_SOFTWARE_INTERRUPT, M_EXTERNAL_INTERRUPT
     };
 
+    //Interrupts to M have priority over interrupts to S, which cannot be taken in M
+    assign suppress_delegated = privilege_level == MACHINE_PRIVILEGE | (|(mip & mie & ~mideleg));
+
     assign mip_priority_vector[0] = mip.meip & mie.meie;
     assign mip_priority_vector[1] = mip.msip & mie.msie;
     assign mip_priority_vector[2] = mip.mtip & mie.mtie;
-    assign mip_priority_vector[3] = mip.seip & mie.seie & ~(privilege_level == MACHINE_PRIVILEGE & mideleg.seid); //Suppressed if delegated
-    assign mip_priority_vector[4] = mip.ssip & mie.ssie & ~(privilege_level == MACHINE_PRIVILEGE & mideleg.ssid); //Suppressed if delegated
+    assign mip_priority_vector[3] = mip.seip & mie.seie & ~(suppress_delegated & mideleg.seid);
+    assign mip_priority_vector[4] = mip.ssip & mie.ssie & ~(suppress_delegated & mideleg.ssid);
     assign mip_priority_vector[5] = 1;
 
     priority_encoder #(.WIDTH(6))
