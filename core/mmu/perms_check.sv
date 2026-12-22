@@ -45,12 +45,12 @@ module perms_check
     //A and D bits are software managed; this implementation corresponds to the Svade extension
     assign access_valid =
         (execute & pte_perms.x & pte_perms.a) | //fetch
-        (rnw & (pte_perms.r | (pte_perms.x & mxr)) & pte_perms.a) | //load
+        ((rnw & ~execute) & (pte_perms.r | (pte_perms.x & mxr)) & pte_perms.a) | //load
         ((~rnw & ~execute) & pte_perms.w & pte_perms.a & pte_perms.d); //store
 
     assign privilege_valid = 
         (privilege == MACHINE_PRIVILEGE) |
-        ((privilege == SUPERVISOR_PRIVILEGE) & (~pte_perms.u | (pte_perms.u & sum))) |
+        ((privilege == SUPERVISOR_PRIVILEGE) & (~pte_perms.u | (pte_perms.u & sum & ~execute))) |
         ((privilege == USER_PRIVILEGE) & pte_perms.u);
     
     assign valid = access_valid & privilege_valid;
