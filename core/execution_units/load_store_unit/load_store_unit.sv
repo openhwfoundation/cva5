@@ -391,7 +391,7 @@ module load_store_unit
 
         logic is_load;
         logic is_load_r;
-        assign is_load = issue_attr.is_load & ~(issue_attr.is_amo & issue_attr.amo_type != AMO_LR_FN5);
+        assign is_load = issue_attr.is_load | (issue_attr.is_amo & issue_attr.amo_type == AMO_LR_FN5);
 
         always_ff @(posedge clk) begin
             exception_lsq_push <= issue.new_request & ((unaligned_addr & ~issue_attr.is_fence & ~issue_attr.is_cbo) | illegal_cbo);
