@@ -122,6 +122,7 @@ module div_unit
     assign div_op_reuse = {prev_div_result_valid, prev_div_rs_addr[RS1], prev_div_rs_addr[RS2]} == {1'b1, issue_rs_addr[RS1],issue_rs_addr[RS2]};
 
     //Clear if prev div inputs are overwritten by another instruction
+    //A new div replaces the prev div, so it also clears unless it sets
     assign div_rd_match[RS1] = (issue_stage.rd_addr == prev_div_rs_addr[RS1]);
     assign div_rd_match[RS2] = (issue_stage.rd_addr == prev_div_rs_addr[RS2]);
     assign div_rs_overwrite = |div_rd_match;
@@ -129,7 +130,7 @@ module div_unit
     set_clr_reg_with_rst #(.SET_OVER_CLR(1), .WIDTH(1), .RST_VALUE(0)) prev_div_result_valid_m (
         .clk, .rst,
         .set(issue.new_request & ~((issue_stage.rd_addr == issue_rs_addr[RS1]) | (issue_stage.rd_addr == issue_rs_addr[RS2]))),
-        .clr((instruction_issued_with_rd & div_rs_overwrite) | gc.init_clear), //No instructions will be issued while gc.init_clear is asserted
+        .clr((instruction_issued_with_rd & div_rs_overwrite) | issue.new_request | gc.init_clear), //No instructions will be issued while gc.init_clear is asserted
         .result(prev_div_result_valid)
     );
 
