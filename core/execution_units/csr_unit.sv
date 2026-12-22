@@ -569,7 +569,7 @@ end
         else if (mwrite_en(MIE))
             mie <= updated_csr & (mie_mask | sie_mask);
         else if (swrite_en(SIE))
-            mie <= (mie & mie_mask) | (updated_csr & sie_deleg_mask);
+            mie <= (mie & ~sie_deleg_mask) | (updated_csr & sie_deleg_mask);
     end
 
     always_comb begin
