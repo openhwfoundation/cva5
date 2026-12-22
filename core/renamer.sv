@@ -103,7 +103,7 @@ module renamer
     //Inuse table
     assign inuse_table_input = '{
         rd_addr : issue.rd_addr,
-        spec_phys_addr : issue.phys_rd_addr,
+        spec_phys_addr : RENAME_ZERO ? issue.fp_phys_rd_addr : issue.phys_rd_addr,
         previous_phys_addr : spec_table_previous_r.phys_addr,
         previous_wb_group : spec_table_previous_r.wb_group
     };
@@ -137,12 +137,13 @@ module renamer
     rs_addr_t spec_table_write_index;
     rs_addr_t spec_table_write_index_mux [4];
 
-    assign spec_table_update = rename_valid | rollback | gc.init_clear | gc.rename_revert;
+    //gc.rename_revert reaches both renamers, only the one that retires the discarded instruction reverts
+    assign spec_table_update = rename_valid | rollback | gc.init_clear | (gc.rename_revert & wb_retire.valid);
 
     logic [1:0] spec_table_sel;
     
     one_hot_to_integer #(.C_WIDTH(4)) spec_table_sel_one_hot_to_int (
-        .one_hot ({gc.init_clear, rollback, gc.rename_revert, 1'b0}),
+        .one_hot ({gc.init_clear, rollback, gc.rename_revert & wb_retire.valid, 1'b0}),
         .int_out (spec_table_sel)
     );
 
