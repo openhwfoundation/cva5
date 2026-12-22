@@ -103,7 +103,7 @@ module renamer
     //Inuse table
     assign inuse_table_input = '{
         rd_addr : issue.rd_addr,
-        spec_phys_addr : issue.phys_rd_addr,
+        spec_phys_addr : RENAME_ZERO ? issue.fp_phys_rd_addr : issue.phys_rd_addr,
         previous_phys_addr : spec_table_previous_r.phys_addr,
         previous_wb_group : spec_table_previous_r.wb_group
     };
