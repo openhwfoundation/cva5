@@ -429,7 +429,7 @@ generate if (CONFIG.MODES != BARE) begin : gen_csr_m_mode
 
         //Overwrites writes to fs and sd from above
         if (CONFIG.INCLUDE_UNIT.FPU) begin
-            if (fp_instruction_issued_with_rd | |fflag_wmask_r | (commit & csr_inputs_r.addr inside {FFLAGS, FRM, FCSR})) begin
+            if (fp_instruction_issued_with_rd | |fflag_wmask_r | (commit & csr_inputs_r.writes & csr_inputs_r.addr inside {FFLAGS, FRM, FCSR})) begin
                 mstatus_new.fs = 2'b11;
                 mstatus_new.sd = 1'b1;
             end
@@ -931,7 +931,7 @@ generate if (CONFIG.INCLUDE_UNIT.FPU) begin : gen_csr_fp
         end
         else begin
             //Explicit writes commit earlier than regular CSR writes because they are required by FP instructions
-            case ({commit, csr_inputs_r.addr})
+            case ({commit & csr_inputs_r.writes, csr_inputs_r.addr})
                 {1'b1, FFLAGS} : fflags <= next_csr[4:0];
                 {1'b1, FRM} : frm <= next_csr[2:0];
                 {1'b1, FCSR} : {frm, fflags} <= next_csr[7:0];
