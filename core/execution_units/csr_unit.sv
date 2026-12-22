@@ -419,7 +419,7 @@ generate if (CONFIG.MODES != BARE) begin : gen_csr_m_mode
                     mstatus_new.spp = privilege_level[0]; //one if from supervisor-mode, zero if from user-mode
                 end
                 else begin
-                    mstatus_new.mpie = (privilege_level == MACHINE_PRIVILEGE) ? mstatus.mie : ((privilege_level == SUPERVISOR_PRIVILEGE) ? mstatus.sie : 0);
+                    mstatus_new.mpie = mstatus.mie;
                     mstatus_new.mie = 0;
                     mstatus_new.mpp = privilege_level; //machine,supervisor or user
                 end
