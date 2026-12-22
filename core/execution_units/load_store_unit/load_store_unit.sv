@@ -80,6 +80,7 @@ module load_store_unit
         //Writeback-Store Interface
         input wb_packet_t wb_packet [CONFIG.NUM_WB_GROUPS],
         input fp_wb_packet_t fp_wb_packet [2],
+        output logic store_id_conflict,
 
         //Retire
         input id_t retire_id,
@@ -497,6 +498,7 @@ module load_store_unit
         .fp_store_forward_wb_group ({fp_rs2_inuse & rd_attributes.fp_wb_group, fp_rs2_inuse & ~rd_attributes.fp_wb_group}),
         .wb_packet (wb_packet),
         .fp_wb_packet (fp_wb_packet),
+        .store_id_conflict (store_id_conflict),
         .store_retire (store_retire)
     );
     assign shared_inputs = sel_load ? lsq.load_data_out : lsq.store_data_out;
