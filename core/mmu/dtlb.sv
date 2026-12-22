@@ -272,8 +272,8 @@ module dtlb
                     write_s = tag_hit_s;
                 end
                 3'b111: begin //Clear if both
-                    write[i] = (~rdata[i].globe & asid_hit[i]) & tag_hit[i]; 
-                    write_s = (~rdata_s.globe & asid_hit_s) & tag_hit_s; 
+                    write[i] = (~rdata_global[i] & asid_hit[i]) & tag_hit[i];
+                    write_s = (~rdata_global_s & asid_hit_s) & tag_hit_s;
                 end
                 default: begin
                     write[i] = mmu.write_entry & ~mmu.superpage & replacement_way[i];
