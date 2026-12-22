@@ -897,7 +897,7 @@ endgenerate
         else begin
             if (instruction_issued & ~mcountinhibit.ir)
                 pending_inst <= 1;
-            else if (mwrite_en(MINSTRET) | mwrite_en(MINSTRETH) | (~exception_pkt.possible | ~exception_pkt.valid))
+            else if (mwrite_en(MINSTRET) | mwrite_en(MINSTRETH) | (~exception_pkt.possible | exception_pkt.valid))
                 pending_inst <= 0;
         end
     end
