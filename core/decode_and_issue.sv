@@ -72,6 +72,9 @@ module decode_and_issue
         output logic fp_issue_rd_wb_group,
         output logic issue_stage_ready,
 
+        //Issue stage ID is still the source of a waiting store's data
+        input logic store_id_conflict,
+
         //Register File
         register_file_issue_interface.issue rf,
         register_file_issue_interface.issue fp_rf,
@@ -232,7 +235,7 @@ module decode_and_issue
 
     ////////////////////////////////////////////////////
     //Issue Determination
-    assign issue_hold = gc.issue_hold | pre_issue_exception_pending;
+    assign issue_hold = gc.issue_hold | pre_issue_exception_pending | store_id_conflict;
 
     generate for (genvar i=0; i<REGFILE_READ_PORTS; i++)
         assign operand_ready[i] = ~rf.inuse[i] | (rf.inuse[i] & ~issue_uses_rs[i]);

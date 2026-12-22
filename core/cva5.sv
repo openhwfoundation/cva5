@@ -168,6 +168,7 @@ module cva5
 
     //Decode Unit and Fetch Unit
     logic issue_stage_ready;
+    logic store_id_conflict;
     phys_addr_t issue_phys_rs_addr [REGFILE_READ_PORTS];
     phys_addr_t fp_issue_phys_rs_addr [3];
     rs_addr_t issue_rs_addr [REGFILE_READ_PORTS];
@@ -353,6 +354,7 @@ module cva5
         .issue (issue),
         .issue_rs_addr (issue_rs_addr),
         .issue_stage_ready (issue_stage_ready),
+        .store_id_conflict (store_id_conflict),
         .issue_phys_rs_addr (issue_phys_rs_addr),
         .fp_issue_phys_rs_addr (fp_issue_phys_rs_addr),
         .issue_rd_wb_group (issue_rd_wb_group),
@@ -458,6 +460,7 @@ module cva5
         .senvcfg (senvcfg),
         .wb_packet (wb_packet),
         .fp_wb_packet (fp_wb_packet),
+        .store_id_conflict (store_id_conflict),
         .retire_id (retire_ids[0]),
         .store_retire (store_retire),
         .exception (exception[LS_EXCEPTION]),

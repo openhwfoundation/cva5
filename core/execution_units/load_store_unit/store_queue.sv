@@ -44,6 +44,8 @@ module store_queue
         output logic [$clog2(CONFIG.SQ_DEPTH)-1:0] sq_index,
         output logic [$clog2(CONFIG.SQ_DEPTH)-1:0] sq_oldest,
         output logic potential_store_conflict,
+        //Issue stage ID is still the source of a waiting store's data
+        output logic store_id_conflict,
 
         //Writeback snooping
         input wb_packet_t wb_packet [CONFIG.NUM_WB_GROUPS],
@@ -158,13 +160,17 @@ module store_queue
         .ram_data_out(retire_alignment)
     );
     //Compare store addr-hashes against new load addr-hash
-    //ID collisions also handled to prevent overwriting store data
     always_comb begin
         potential_store_conflict = 0;
-        for (int i = 0; i < CONFIG.SQ_DEPTH; i++) begin
+        for (int i = 0; i < CONFIG.SQ_DEPTH; i++)
             potential_store_conflict |= {(valid[i] & ~issued_one_hot[i]), addr_hash} == {1'b1, hashes[i]};
-            potential_store_conflict |= {(valid[i] & ~issued_one_hot[i] & ids_valid[i]), sq.data_in.id} == {1'b1, ids[i]};
-        end
+    end
+    //Forwarded data is stored by the ID of its producer until the store retires
+    //Any instruction reusing that ID must not issue before then, as its writeback would overwrite the store data
+    always_comb begin
+        store_id_conflict = 0;
+        for (int i = 0; i < CONFIG.SQ_DEPTH; i++)
+            store_id_conflict |= {(valid[i] & ids_valid[i]), sq.data_in.id} == {1'b1, ids[i]};
     end
     ////////////////////////////////////////////////////
     //Register-based storage
@@ -176,6 +182,8 @@ module store_queue
                 ids[i] <= sq.data_in.id_needed;
                 ids_valid[i] <= CONFIG.INCLUDE_UNIT.FPU & sq.data_in.fp ? |fp_store_forward_wb_group : |store_forward_wb_group;
             end
+            else if (store_retire.valid & retire_table_out.sq_index == LOG2_SQ_DEPTH'(i))
+                ids_valid[i] <= 0;
         end
     end
     ////////////////////////////////////////////////////

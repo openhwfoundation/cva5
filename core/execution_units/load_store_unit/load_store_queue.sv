@@ -41,6 +41,8 @@ module load_store_queue //ID-based input buffer for Load/Store Unit
         //Writeback snooping
         input wb_packet_t wb_packet [CONFIG.NUM_WB_GROUPS],
         input fp_wb_packet_t fp_wb_packet [2],
+        //Issue stage ID is still the source of a waiting store's data
+        output logic store_id_conflict,
 
         //Retire release
         input retire_packet_t store_retire
@@ -160,6 +162,7 @@ module load_store_queue //ID-based input buffer for Load/Store Unit
         .fp_store_forward_wb_group (fp_store_forward_wb_group),
         .addr_hash (addr_hash),
         .potential_store_conflict (potential_store_conflict),
+        .store_id_conflict (store_id_conflict),
         .sq_index (sq_index),
         .sq_oldest (sq_oldest),
         .wb_packet (wb_packet),
