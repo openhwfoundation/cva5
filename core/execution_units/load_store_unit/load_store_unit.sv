@@ -271,7 +271,7 @@ module load_store_unit
         is_double : CONFIG.INCLUDE_UNIT.FPU & instruction.fn3[1:0] == 2'b11,
         is_amo : CONFIG.INCLUDE_AMO & instruction.upper_opcode[3] & instruction.upper_opcode[5],
         amo_type : amo_t'(instruction[31:27]),
-        rd_zero : ~|instruction.rd_addr,
+        rd_zero : ~|instruction.rd_addr & ~(CONFIG.INCLUDE_UNIT.FPU & instruction.upper_opcode[3:2] == 2'b01), //f0 is a regular register
         offset : (CONFIG.INCLUDE_CBO | CONFIG.INCLUDE_AMO) & instruction[3] ? '0 : (instruction[5] ? store_offset : load_offset)
     };
     assign decode_is_store = decode_attr.is_store | decode_attr.is_cbo; //Must be exact
