@@ -231,8 +231,8 @@ module itlb
                     write_s = (~rdata_s.globe & asid_hit_s) & tag_hit_s;
                 end
                 default: begin
-                    write[i] = mmu.write_entry & ~mmu.superpage & replacement_way[i];
-                    write_s = mmu.write_entry & mmu.superpage;
+                    write[i] = mmu.write_entry & ~abort_request & ~mmu.superpage & replacement_way[i];
+                    write_s = mmu.write_entry & ~abort_request & mmu.superpage;
                 end
             endcase
         end
