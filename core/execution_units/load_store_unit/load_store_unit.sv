@@ -232,6 +232,7 @@ module load_store_unit
     //Earlier loads are always selected before later stores
     //The data cache and local memory are sequentially consistent (no reordering)
     //All peripheral busses are sequentially consistent across request types
+    //Without a peripheral bus, uncacheable addresses in the data cache can still belong to peripherals
     always_comb begin
         if (NUM_SUB_UNITS == 3)
             nontrivial_fence = (
@@ -241,7 +242,7 @@ module load_store_unit
                 (instruction[24]) //Regular write before anything
             );
         else if (NUM_SUB_UNITS == 2 & ~CONFIG.INCLUDE_PERIPHERAL_BUS)
-            nontrivial_fence = instruction[24] & |instruction[21:20]; //Regular write before any regular
+            nontrivial_fence = (instruction[26] | instruction[24]) & (instruction[23] | |instruction[21:20]); //Any write before anything other than a peripheral write
         else if (NUM_SUB_UNITS == 2)
             nontrivial_fence = (
                 (instruction[27] & (instruction[22] | instruction[20])) | //Peripheral read before any write
@@ -250,7 +251,7 @@ module load_store_unit
                 (instruction[24] & |instruction[23:21]) //Memory write before anything other than a memory write
             );
         else if (NUM_SUB_UNITS == 1 & ~CONFIG.INCLUDE_PERIPHERAL_BUS)
-            nontrivial_fence = instruction[24] & instruction[21]; //Memory write before memory read
+            nontrivial_fence = (instruction[26] | instruction[24]) & (instruction[23] | instruction[21]); //Any write before any read
         else if (NUM_SUB_UNITS == 1 & CONFIG.INCLUDE_PERIPHERAL_BUS)
             nontrivial_fence = (
                 (instruction[27] & instruction[22]) | //Peripheral read before peripheral write
