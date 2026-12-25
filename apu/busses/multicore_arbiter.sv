@@ -127,9 +127,7 @@ module multicore_arbiter
         if (rst)
             rmw_is_on <= 0;
         else if (in_req.rmw & request_push)
-            rmw_is_on <= 1;
-        else if (~in_req.rmw)
-            rmw_is_on <= 0;
+            rmw_is_on <= in_req.rnw; //The write completes the RMW
     end
 
     assign accept_request_from_rmw_core = (rmw_is_on ? (1'b1 << rmw_index) : {NUM_CORES{1'b1}});
