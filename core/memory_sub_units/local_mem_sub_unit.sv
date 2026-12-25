@@ -45,6 +45,7 @@ module local_mem_sub_unit
     amo_t rmw_op;
     logic sc_valid;
     logic sc_valid_r;
+    logic sc_r;
     
     assign write_outstanding = 0;
 
@@ -72,7 +73,7 @@ module local_mem_sub_unit
             local_mem.en = unit.new_request;
             local_mem.be = {4{unit.we | sc_valid}} & unit.be; //SC only writes when it succeeds
             local_mem.data_in = unit.data_in;
-            unit.data_out = sc_valid_r ? 32'b1 : local_mem.data_out;
+            unit.data_out = sc_r ? {31'b0, ~sc_valid_r} : local_mem.data_out; //SC returns 0 on success
         end
     end
 
@@ -81,11 +82,13 @@ module local_mem_sub_unit
             unit.data_valid <= 0;
             rmw <= 0;
             sc_valid_r <= 0;
+            sc_r <= 0;
         end
         else begin
             unit.data_valid <= unit.new_request & unit.re;
             rmw <= unit.new_request & amo & ~(amo_type inside {AMO_LR_FN5, AMO_SC_FN5});
             sc_valid_r <= sc_valid;
+            sc_r <= amo & amo_type == AMO_SC_FN5;
         end
         rmw_addr <= unit.addr[31:2];
         rmw_rs2 <= unit.data_in;
