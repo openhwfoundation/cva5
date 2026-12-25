@@ -308,8 +308,8 @@ module gc_unit
                     next_state = IDLE_STATE;
             end
             //gc.exception will never be set in these states
-            TLB_CLEAR_STATE : if (tlb_clear_done) next_state = (load_store_status.outstanding_store) ? WAIT_WRITE : IDLE_STATE;
-            WAIT_WRITE : if (~load_store_status.outstanding_store) next_state = IDLE_STATE;
+            TLB_CLEAR_STATE : if (tlb_clear_done) next_state = load_store_status.idle ? IDLE_STATE : WAIT_WRITE;
+            WAIT_WRITE : if (load_store_status.idle) next_state = IDLE_STATE; //Atomics wait in the load queue
             default : next_state = RST_STATE;
         endcase
     end
