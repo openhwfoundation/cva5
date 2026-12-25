@@ -529,7 +529,20 @@ module load_store_unit
     always_ff @ (posedge clk) begin
         unit_switch_in_progress <= (unit_switch_in_progress | unit_switch) & ~load_attributes.valid;
     end
-    assign unit_switch_hold = unit_switch | unit_switch_in_progress | fiom_amo_hold;
+
+    //The AMO unit is shared, so other units must wait until an atomic is complete (the data cache returns the result of a RMW before it has written it)
+    logic amo_switch_hold;
+    generate if (CONFIG.INCLUDE_AMO) begin : gen_amo_switch_hold
+        logic [NUM_SUB_UNITS-1:0] other_unit_amo;
+        for (genvar i = 0; i < NUM_SUB_UNITS; i++) begin : gen_other_unit_amo
+            assign other_unit_amo[i] = amo_if[i].rmw_valid & (subunit_id != NUM_SUB_UNITS_W'(i));
+        end
+        assign amo_switch_hold = |other_unit_amo;
+    end else begin : gen_no_amo_switch_hold
+        assign amo_switch_hold = 0;
+    end endgenerate
+
+    assign unit_switch_hold = unit_switch | unit_switch_in_progress | fiom_amo_hold | amo_switch_hold;
 
     ////////////////////////////////////////////////////
     //Primary Control Signals
