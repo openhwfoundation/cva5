@@ -93,7 +93,7 @@ module avalon_master
                 ls.data_valid <= m_avalon.read & ~m_avalon.waitrequest;
                 m_avalon.read <= m_avalon.read & m_avalon.waitrequest;
                 m_avalon.write <= m_avalon.write & m_avalon.waitrequest;
-                write_outstanding <= m_avalon.write & ~m_avalon.waitrequest;
+                write_outstanding <= m_avalon.write & m_avalon.waitrequest;
                 if (~m_avalon.waitrequest)
                     current_state <= m_avalon.lock ? READY_LR : READY;
             end
