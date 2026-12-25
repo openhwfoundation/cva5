@@ -275,7 +275,20 @@ module load_store_queue //ID-based input buffer for Load/Store Unit
     end
     endgenerate
 
-    assign load_blocked = (lq.data_out.store_collision & (lq.data_out.sq_index != sq_oldest));
+    //Loads are issued before older stores, but only 15 times in a row while a store could issue
+    //After that, younger loads wait for one store. Otherwise a loop of loads could hold it back forever
+    logic [3:0] loads_before_store;
+    logic store_starved;
+
+    always_ff @ (posedge clk) begin
+        if (rst | sq.pop | ~sq.valid)
+            loads_before_store <= 0;
+        else if (lq.pop & ~store_starved)
+            loads_before_store <= loads_before_store + 1;
+    end
+    assign store_starved = &loads_before_store;
+
+    assign load_blocked = (lq.data_out.store_collision | store_starved) & (lq.data_out.sq_index != sq_oldest);
 
     //Requests are only valid if the TLB has returned the physical address and there was no exception
     assign lsq.load_valid = lq.valid & ~load_blocked & (lq_addr.valid ? ~lq_addr.data_out.discard : lsq.addr_push & lsq.addr_data_in.rnw & ~lsq.addr_data_in.discard);
