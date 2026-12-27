@@ -889,8 +889,8 @@ endgenerate
     end
 
 
-    //Branch and pre issue exceptions retire the pending
-    assign increment_minstret = pending_inst & (exception_pkt.valid ? exception_pkt.source[BR_EXCEPTION] | exception_pkt.source[PRE_ISSUE_EXCEPTION] : ~exception_pkt.possible);
+    //Pre issue exceptions retire the pending
+    assign increment_minstret = pending_inst & (exception_pkt.valid ? exception_pkt.source[PRE_ISSUE_EXCEPTION] : ~exception_pkt.possible);
     always_ff @(posedge clk) begin
         if (rst)
             pending_inst <= 0;
