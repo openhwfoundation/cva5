@@ -44,6 +44,7 @@ module branch_unit
         input logic issue_stage_ready,
         input logic [31:0] constant_alu,
         input logic [31:0] rf [REGFILE_READ_PORTS],
+        input logic [LOG2_MAX_IDS:0] post_issue_count,
 
         unit_issue_interface.unit issue,
         output branch_results_t br_results,
@@ -200,21 +201,26 @@ module branch_unit
     ////////////////////////////////////////////////////
     //Exception support
     generate if (CONFIG.MODES != BARE) begin : gen_branch_exception
-        logic new_exception;
+        logic exception_pending;
 
-        assign new_exception = new_pc[1] & branch_taken & issue.new_request;
+        //The ALU writes the link register when the jump issues, its renaming can only be reverted when it retires
+        //As for loads, hold the exception until it is the oldest instruction
         always_ff @(posedge clk) begin
-            if (rst)
+            if (rst) begin
+                exception_pending <= 0;
                 exception.valid <= 0;
-            else
-                exception.valid <= new_exception;
+            end
+            else begin
+                exception_pending <= (new_pc[1] & branch_taken & issue.new_request) | (exception_pending & ~exception.valid);
+                exception.valid <= exception_pending & ~exception.valid & (post_issue_count == 1);
+            end
         end
 
-        assign exception.possible = 0; //Not needed because branch_flush suppresses issue
+        assign exception.possible = exception_pending;
         assign exception.code = INST_ADDR_MISSALIGNED;
         assign exception.tval = new_pc_ex;
         assign exception.pc = issue_stage.pc_r;
-        assign exception.discard = 0;
+        assign exception.discard = jal_or_jalr_ex & |issue_stage.instruction_r[11:7]; //Only discard if rd != x0
     end
     endgenerate
 

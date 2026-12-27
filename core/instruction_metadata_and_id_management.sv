@@ -79,7 +79,10 @@ module instruction_metadata_and_id_management
         output logic [LOG2_RETIRE_PORTS : 0] retire_count,
 
         //CSR
-        output logic [LOG2_MAX_IDS:0] post_issue_count
+        output logic [LOG2_MAX_IDS:0] post_issue_count,
+
+        //Exceptions
+        input logic branch_exception_pending
     );
     //////////////////////////////////////////
     localparam NUM_WB_GROUPS = CONFIG.NUM_WB_GROUPS + 32'(CONFIG.INCLUDE_UNIT.FPU) + 32'(CONFIG.INCLUDE_UNIT.FPU);
@@ -343,7 +346,8 @@ module instruction_metadata_and_id_management
         retire_with_fp_rd_sel = 0;
         retire_with_store_sel = 0;
         for (int i = 0; i < RETIRE_PORTS; i++) begin
-            id_is_post_issue[i] = post_issue_count > ID_COUNTER_W'(i);
+            //A pending branch exception belongs to the youngest issued instruction, which must not retire before it is raised
+            id_is_post_issue[i] = post_issue_count > ID_COUNTER_W'(i) + ID_COUNTER_W'(branch_exception_pending);
 
             id_ready_to_retire[i] = (id_is_post_issue[i] & contiguous_retire & ~id_waiting_for_writeback[i]);
             retire_port_valid_next[i] = id_ready_to_retire[i] & ~((retire_type[i] == RD & retire_with_rd_found) | (retire_type[i] == STORE & retire_with_store_found) | (retire_type[i] == FP_RD & retire_with_fp_rd_found));

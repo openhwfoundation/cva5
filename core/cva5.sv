@@ -237,7 +237,8 @@ module cva5
         .retire_ids (retire_ids),
         .retire_port_valid(retire_port_valid),
         .retire_count (retire_count),
-        .post_issue_count(post_issue_count)
+        .post_issue_count(post_issue_count),
+        .branch_exception_pending(CONFIG.MODES != BARE & exception[BR_EXCEPTION].possible)
     );
 
     ////////////////////////////////////////////////////
@@ -398,6 +399,7 @@ module cva5
         .uses_rd (unit_uses_rd[BR_ID]),
         .rf (rf_issue.data),
         .constant_alu (constant_alu),
+        .post_issue_count (post_issue_count),
         .issue (unit_issue[BR_ID]),
         .br_results (br_results),
         .branch_flush (branch_flush),
