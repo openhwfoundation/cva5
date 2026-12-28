@@ -526,6 +526,7 @@ module cva5
             .sepc(sepc),
             .exception(exception[CSR_EXCEPTION]),
             .retire_ids(retire_ids),
+            .load_store_status(load_store_status),
             .mtime(mtime),
             .s_interrupt(s_interrupt),
             .m_interrupt(m_interrupt)

@@ -91,6 +91,9 @@ module csr_unit
         //Retire
         input id_t retire_ids [RETIRE_PORTS],
 
+        //LS
+        input load_store_status_t load_store_status,
+
         //External
         input logic [63:0] mtime,
         input interrupt_t s_interrupt,
@@ -191,7 +194,8 @@ module csr_unit
         writes : ~((issue_stage.fn3[1:0] != CSR_RW) & (issue_rs_addr[RS1] == 0))
     };
     
-    assign issue.ready = ~busy;
+    //Fences order CSR accesses like IO accesses
+    assign issue.ready = ~busy & ~load_store_status.fence_hold;
 
     always_ff @(posedge clk) begin
         if (rst)
