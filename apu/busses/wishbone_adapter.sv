@@ -88,7 +88,7 @@ module wishbone_adapter
     assign wishbone.sel = request_rnw ? '1 : request_wbe;
     assign wishbone.dat_w = request_wdata;
     assign wishbone.bte = 2'b00; //Incrementing burst
-    assign wishbone.cti = {last, last, 1'b1}; //End of burst is used even for single-cycle transfers
+    assign wishbone.cti = len == 0 ? 3'b000 : last ? 3'b111 : 3'b010; //Single transfers are classic cycles
     assign wishbone.adr[29:5] = request_addr[31:7];
     assign wishbone.adr[4:0] = (request_addr[6:2] & ~len) | (rcount & len);
     
