@@ -139,6 +139,7 @@ package cva5_types;
     typedef struct packed {
         logic outstanding_store;
         logic idle;
+        logic fence_hold; //A fence has issued and earlier memory operations have not completed yet
     } load_store_status_t;
 
     typedef struct packed{
